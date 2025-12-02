@@ -1,0 +1,1 @@
+PowerShell.exe (New-Object -ComObject Microsoft.Update.AutoUpdate).DetectNow()

@@ -1,0 +1,28 @@
+﻿# Connect to Office 365
+$UserCredential = Get-Credential
+$Session = New-PSSession -ConfigurationName Microsoft.Exchange -ConnectionUri https://outlook.office365.com/powershell-liveid/ -Credential $UserCredential -Authentication Basic -AllowRedirection
+Import-PSSession $Session
+
+# Add forms     
+Add-Type -AssemblyName System.Windows.Forms
+
+# Initialize an object for getting the file
+$FileBrowser = New-Object System.Windows.Forms.OpenFileDialog 
+
+# Show dialog
+$FileBrowser.ShowDialog()
+
+# Import Csv
+$csv = Import-Csv $FileBrowser.FileName
+
+# Have user set mailbox variable
+$mailbox = Read-Host -Prompt "Please input the mailbox"
+
+# Loop through and add full access and Send As permissions to the mailbox
+foreach ($line in $csv) {
+Add-MailboxPermission -Identity $mailbox -AccessRights FullAccess -InheritanceType All -AutoMapping:$true -User $line.emailAddress
+
+Add-RecipientPermission -Identity $mailbox -AccessRights SendAs -Confirm:$false -Trustee $line.emailAddress
+}
+
+PAUSE
